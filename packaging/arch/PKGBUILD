@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="Clear your terminal with a crackling wall of ASCII flames."
 arch=("x86_64" "aarch64")
 url="https://github.com/shreyanth-sureshkrishnaa/pyroclear"
-license=()
+license=('MIT')
 depends=()
 makedepends=('cargo' 'git')
 optdepends=()
@@ -27,4 +27,6 @@ package() {
 
   # Binary
   install -Dm755 target/release/pyroclear "$pkgdir/usr/bin/pyroclear"
+
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
