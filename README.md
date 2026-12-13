@@ -57,7 +57,7 @@ Or from PKGBUILD on arch linux
 
 ```
   git clone https://github.com/shreyanth-sureshkrishnaa/pyroclear.git
-  cd pyroclear
+  cd pyroclear/packaging/arch
 
   makepkg -si
 ```
