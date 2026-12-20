@@ -653,6 +653,8 @@ pub fn run_dashboard(
                     _ => {}
                 }
             } else {
+                let fps_options = [15, 30, 45, 60, 75, 90, 120, 144, 165, 200, 240];
+                let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                 // Normal Dashboard Mode Keyboard Bindings
                 match key {
                     Key::Char('1') => {
@@ -699,6 +701,40 @@ pub fn run_dashboard(
                         } else if active_tab == 2 && !custom_entries.is_empty() {
                             selected_custom_idx = (rng.next_u64() % custom_entries.len() as u64) as usize;
                             palette_source_is_custom = true;
+                        } else if active_tab == 1 {
+                            // Select a random value in the physics tab for the current setting
+                            match selected_setting_idx {
+                                0 => {
+                                    let idx = rng.next_u64() % fps_options.len() as u64;
+                                    settings.fps = fps_options[idx as usize];
+                                }
+                                1 => {
+                                    let wind_options: Vec<i32> = (-2..3).collect();
+                                    let idx = rng.next_u64() % wind_options.len() as u64;
+                                    settings.wind = wind_options[idx as usize];
+                                }
+                                2 => {
+                                    let height_options: Vec<i32> = (0..4).collect();
+                                    let idx = rng.next_u64() % height_options.len() as u64;
+                                    settings.height = height_options[idx as usize];
+                                }
+                                3 => {
+                                    let direction_options: Vec<u8> = (0..4).collect();
+                                    let idx = rng.next_u64() % direction_options.len() as u64;
+                                    settings.direction = direction_options[idx as usize];
+                                }
+                                4 => {
+                                    let idx = rng.next_u64() % duration_options.len() as u64;
+                                    settings.flames_duration = duration_options[idx as usize];
+                                }
+                                5 => {
+                                    // Generate a random number between 1 and 100, then divide it by
+                                    // 10
+                                    let num = (1 + rng.next_u64() % 100) as f32;
+                                    settings.duration = num / 10.0;
+                                }
+                                _ => {}
+                            }
                         }
                     }
                     Key::Char('n') | Key::Char('N') if active_tab == 2 => {
@@ -783,8 +819,6 @@ pub fn run_dashboard(
                         _ => {}
                     },
                     Key::Left if active_tab == 1 => {
-                        let fps_options = [15, 30, 45, 60, 75, 90, 120, 144, 165, 200, 240];
-                        let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                         match selected_setting_idx {
                             0 => {
                                 if let Some(idx) = fps_options.iter().position(|&x| x == settings.fps) {
@@ -813,8 +847,6 @@ pub fn run_dashboard(
                         }
                     }
                     Key::Right if active_tab == 1 => {
-                        let fps_options = [15, 30, 45, 60, 75, 90, 120, 144, 165, 200, 240];
-                        let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                         match selected_setting_idx {
                             0 => {
                                 if let Some(idx) = fps_options.iter().position(|&x| x == settings.fps) {
