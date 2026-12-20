@@ -771,7 +771,7 @@ pub fn run_dashboard(
                         _ => {}
                     },
                     Key::Left if active_tab == 1 => {
-                        let fps_options = [15, 30, 45, 60, 75, 90, 120];
+                        let fps_options = [15, 30, 45, 60, 75, 90, 120, 144, 165, 200, 240];
                         let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                         match selected_setting_idx {
                             0 => {
@@ -801,7 +801,7 @@ pub fn run_dashboard(
                         }
                     }
                     Key::Right if active_tab == 1 => {
-                        let fps_options = [15, 30, 45, 60, 75, 90, 120];
+                        let fps_options = [15, 30, 45, 60, 75, 90, 120, 144, 165, 200, 240];
                         let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                         match selected_setting_idx {
                             0 => {
