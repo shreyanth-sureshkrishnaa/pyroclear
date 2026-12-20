@@ -73,6 +73,7 @@ pub enum Key {
     Esc,
     Backspace,
     Tab,
+    ShiftTab,
     Other,
 }
 
@@ -93,6 +94,7 @@ pub fn read_key() -> Key {
         [0x0d] | [0x0a] => Key::Enter,
         [0x7f] | [0x08] => Key::Backspace,
         [0x09] => Key::Tab,
+        [0x1b, b'[', b'Z', ..] => Key::ShiftTab,
         [c] if *c >= 0x20 && *c < 0x7f => Key::Char(*c as char),
         _ => Key::Other,
     }
@@ -666,6 +668,16 @@ pub fn run_dashboard(
                     }
                     Key::Tab => {
                         active_tab = (active_tab + 1) % 3;
+                        if active_tab == 0 {
+                            palette_source_is_custom = false;
+                        } else if active_tab == 2 {
+                            palette_source_is_custom = true;
+                        }
+                    }
+                    Key::ShiftTab => {
+                        active_tab = (active_tab + 2) % 3; // Use +2 instead of -1 since they are
+                                                           // the same in modular arithmetic, and
+                                                           // avoids panics
                         if active_tab == 0 {
                             palette_source_is_custom = false;
                         } else if active_tab == 2 {
