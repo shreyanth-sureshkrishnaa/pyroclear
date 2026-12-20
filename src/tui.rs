@@ -1371,7 +1371,7 @@ pub fn run_dashboard(
 
             // 9. Overlay Keyboard Help Modal Card
             if show_help {
-                let help_w = 56usize;
+                let help_w = 62usize;
                 let help_h = 14usize;
                 let help_x = (cols.saturating_sub(help_w)) / 2;
                 let help_y = (rows.saturating_sub(help_h)) / 2;
@@ -1403,7 +1403,7 @@ pub fn run_dashboard(
 
                 // Help text items
                 let help_items = [
-                    ("Tab / 1-3", "Switch between main Dashboard tabs"),
+                    ("Tab / Shift+Tab / 1-3", "Switch between main Dashboard tabs"),
                     ("Up / Down", "Move selection in lists and settings"),
                     ("PageUp/Dn", "Page through palette lists rapidly"),
                     ("Left/Right", "Adjust physics sliders/toggle direction"),
