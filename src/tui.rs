@@ -73,6 +73,7 @@ pub enum Key {
     Esc,
     Backspace,
     Tab,
+    ShiftTab,
     Other,
 }
 
@@ -93,6 +94,7 @@ pub fn read_key() -> Key {
         [0x0d] | [0x0a] => Key::Enter,
         [0x7f] | [0x08] => Key::Backspace,
         [0x09] => Key::Tab,
+        [0x1b, b'[', b'Z', ..] => Key::ShiftTab,
         [c] if *c >= 0x20 && *c < 0x7f => Key::Char(*c as char),
         _ => Key::Other,
     }
@@ -651,6 +653,8 @@ pub fn run_dashboard(
                     _ => {}
                 }
             } else {
+                let fps_options = [15, 30, 45, 60, 75, 90, 120, 144, 165, 200, 240];
+                let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                 // Normal Dashboard Mode Keyboard Bindings
                 match key {
                     Key::Char('1') => {
@@ -672,6 +676,16 @@ pub fn run_dashboard(
                             palette_source_is_custom = true;
                         }
                     }
+                    Key::ShiftTab => {
+                        active_tab = (active_tab + 2) % 3; // Use +2 instead of -1 since they are
+                                                           // the same in modular arithmetic, and
+                                                           // avoids panics
+                        if active_tab == 0 {
+                            palette_source_is_custom = false;
+                        } else if active_tab == 2 {
+                            palette_source_is_custom = true;
+                        }
+                    }
                     Key::Char('h') | Key::Char('?') => show_help = true,
                     Key::Esc | Key::Char('q') => return None,
                     Key::Char('/') if active_tab == 0 => {
@@ -687,6 +701,40 @@ pub fn run_dashboard(
                         } else if active_tab == 2 && !custom_entries.is_empty() {
                             selected_custom_idx = (rng.next_u64() % custom_entries.len() as u64) as usize;
                             palette_source_is_custom = true;
+                        } else if active_tab == 1 {
+                            // Select a random value in the physics tab for the current setting
+                            match selected_setting_idx {
+                                0 => {
+                                    let idx = rng.next_u64() % fps_options.len() as u64;
+                                    settings.fps = fps_options[idx as usize];
+                                }
+                                1 => {
+                                    let wind_options: Vec<i32> = (-2..3).collect();
+                                    let idx = rng.next_u64() % wind_options.len() as u64;
+                                    settings.wind = wind_options[idx as usize];
+                                }
+                                2 => {
+                                    let height_options: Vec<i32> = (0..4).collect();
+                                    let idx = rng.next_u64() % height_options.len() as u64;
+                                    settings.height = height_options[idx as usize];
+                                }
+                                3 => {
+                                    let direction_options: Vec<u8> = (0..4).collect();
+                                    let idx = rng.next_u64() % direction_options.len() as u64;
+                                    settings.direction = direction_options[idx as usize];
+                                }
+                                4 => {
+                                    let idx = rng.next_u64() % duration_options.len() as u64;
+                                    settings.flames_duration = duration_options[idx as usize];
+                                }
+                                5 => {
+                                    // Generate a random number between 1 and 100, then divide it by
+                                    // 10
+                                    let num = (1 + rng.next_u64() % 100) as f32;
+                                    settings.duration = num / 10.0;
+                                }
+                                _ => {}
+                            }
                         }
                     }
                     Key::Char('n') | Key::Char('N') if active_tab == 2 => {
@@ -771,8 +819,6 @@ pub fn run_dashboard(
                         _ => {}
                     },
                     Key::Left if active_tab == 1 => {
-                        let fps_options = [15, 30, 45, 60, 75, 90, 120];
-                        let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                         match selected_setting_idx {
                             0 => {
                                 if let Some(idx) = fps_options.iter().position(|&x| x == settings.fps) {
@@ -801,8 +847,6 @@ pub fn run_dashboard(
                         }
                     }
                     Key::Right if active_tab == 1 => {
-                        let fps_options = [15, 30, 45, 60, 75, 90, 120];
-                        let duration_options = [0.10, 0.20, 0.30, 0.38, 0.50, 0.70];
                         match selected_setting_idx {
                             0 => {
                                 if let Some(idx) = fps_options.iter().position(|&x| x == settings.fps) {
@@ -1359,7 +1403,7 @@ pub fn run_dashboard(
 
             // 9. Overlay Keyboard Help Modal Card
             if show_help {
-                let help_w = 56usize;
+                let help_w = 62usize;
                 let help_h = 14usize;
                 let help_x = (cols.saturating_sub(help_w)) / 2;
                 let help_y = (rows.saturating_sub(help_h)) / 2;
@@ -1391,7 +1435,7 @@ pub fn run_dashboard(
 
                 // Help text items
                 let help_items = [
-                    ("Tab / 1-3", "Switch between main Dashboard tabs"),
+                    ("Tab / Shift+Tab / 1-3", "Switch between main Dashboard tabs"),
                     ("Up / Down", "Move selection in lists and settings"),
                     ("PageUp/Dn", "Page through palette lists rapidly"),
                     ("Left/Right", "Adjust physics sliders/toggle direction"),
