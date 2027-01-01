@@ -1,0 +1,34 @@
+# Moves the `latest` branch to each published release, so `github:<owner>/pyroclear/latest` is the newest one.
+# Pre-releases do not move it. The branch only moves forward.
+# Run it by hand from the Actions tab to create or move the branch to the newest release.
+name: latest
+
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: latest
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+          BRANCH: latest
+        run: |
+          set -euo pipefail
+          [ -n "$TAG" ] || TAG=$(gh api "repos/$REPO/releases/latest" --jq .tag_name)
+          sha=$(gh api "repos/$REPO/commits/$TAG" --jq .sha)
+          if gh api "repos/$REPO/branches/$BRANCH" --silent 2>/dev/null; then
+            gh api -X PATCH "repos/$REPO/git/refs/heads/$BRANCH" -f sha="$sha" -F force=false
+          else
+            gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$sha"
+          fi
+          echo "$BRANCH -> $TAG ($sha)"

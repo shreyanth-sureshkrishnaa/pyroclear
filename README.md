@@ -88,6 +88,12 @@ Install via NixOS Flakes:
 }
 ```
 
+To get only released versions, follow the `latest` branch, which moves to each new release:
+
+```nix
+pyroclear.url = "github:shreyanth-sureshkrishnaa/pyroclear/latest";
+```
+
 ### Wire it up as `clear`
 
 **Bash / Zsh (Linux, macOS, Git Bash on Windows)**
